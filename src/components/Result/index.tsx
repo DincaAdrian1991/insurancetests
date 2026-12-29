@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
-import { Container, Menu } from 'semantic-ui-react';
+import { useState, type MouseEvent } from 'react';
+import { Container, Menu, type MenuItemProps } from 'semantic-ui-react';
 
 import Stats from './Stats';
 import QNA from './QNA';
+import type { QuizResult } from '../../types';
+
+interface ResultProps extends QuizResult {
+  resetQuiz: () => void;
+}
 
 const Result = ({
   totalQuestions,
@@ -11,10 +15,10 @@ const Result = ({
   timeTaken,
   questionsAndAnswers,
   resetQuiz
-}) => {
-  const [activeTab, setActiveTab] = useState('Stats');
+}: ResultProps) => {
+  const [activeTab, setActiveTab] = useState<string | undefined>('Stats');
 
-  const handleTabClick = (e, { name }) => {
+  const handleTabClick = (_e: MouseEvent, { name }: MenuItemProps) => {
     setActiveTab(name);
   };
 
@@ -44,15 +48,6 @@ const Result = ({
       <br />
     </Container>
   );
-};
-
-Result.propTypes = {
-  totalQuestions: PropTypes.number.isRequired,
-  correctAnswers: PropTypes.number.isRequired,
-  timeTaken: PropTypes.number.isRequired,
-  questionsAndAnswers: PropTypes.array.isRequired,
-  replayQuiz: PropTypes.func.isRequired,
-  resetQuiz: PropTypes.func.isRequired
 };
 
 export default Result;

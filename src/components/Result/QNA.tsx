@@ -1,8 +1,12 @@
-import React from 'react';
-import PropTypes from 'prop-types';
 import { Table } from 'semantic-ui-react';
 
-const QNA = ({ questionsAndAnswers }) => {
+import type { QuestionResult } from '../../types';
+
+interface QNAProps {
+  questionsAndAnswers: QuestionResult[];
+}
+
+const QNA = ({ questionsAndAnswers }: QNAProps) => {
   console.log(questionsAndAnswers)
   return (
     <Table celled striped selectable size="large">
@@ -28,10 +32,6 @@ const QNA = ({ questionsAndAnswers }) => {
       </Table.Body>
     </Table>
   );
-};
-
-QNA.propTypes = {
-  questionsAndAnswers: PropTypes.array.isRequired
 };
 
 export default QNA;

@@ -1,8 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Menu, Button } from 'semantic-ui-react';
 
+// Chromium-only event, so it is missing from TypeScript's DOM types.
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+declare global {
+  interface WindowEventMap {
+    beforeinstallprompt: BeforeInstallPromptEvent;
+  }
+}
+
 const Header = () => {
-  const [promptEvent, setPromptEvent] = useState(null);
+  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [appAccepted, setAppAccepted] = useState(false);
 
   let isAppInstalled = false;
@@ -17,6 +29,8 @@ const Header = () => {
   });
 
   const installApp = () => {
+    if (!promptEvent) return;
+
     promptEvent.prompt();
     promptEvent.userChoice.then(result => {
       if (result.outcome === 'accepted') {

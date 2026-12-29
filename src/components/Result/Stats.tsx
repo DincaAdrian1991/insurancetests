@@ -1,16 +1,20 @@
-import React from 'react';
-import PropTypes from 'prop-types';
 import { Segment, Header, Button } from 'semantic-ui-react';
 
 import { calculateScore, calculateGrade, timeConverter } from '../../utils';
+
+interface StatsProps {
+  totalQuestions: number;
+  correctAnswers: number;
+  timeTaken: number;
+  resetQuiz: () => void;
+}
 
 const Stats = ({
   totalQuestions,
   correctAnswers,
   timeTaken,
-  replayQuiz,
   resetQuiz
-}) => {
+}: StatsProps) => {
   const score = calculateScore(totalQuestions, correctAnswers);
   const { grade, remarks } = calculateGrade(score);
   const { hours, minutes, seconds } = timeConverter(timeTaken);
@@ -52,14 +56,6 @@ const Stats = ({
       </div>
     </Segment>
   );
-};
-
-Stats.propTypes = {
-  totalQuestions: PropTypes.number.isRequired,
-  correctAnswers: PropTypes.number.isRequired,
-  timeTaken: PropTypes.number.isRequired,
-  replayQuiz: PropTypes.func.isRequired,
-  resetQuiz: PropTypes.func.isRequired
 };
 
 export default Stats;

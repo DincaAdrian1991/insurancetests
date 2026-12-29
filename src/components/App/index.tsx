@@ -1,20 +1,21 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import Layout from '../Layout';
 import Loader from '../Loader';
 import Main from '../Main';
 import Quiz from '../Quiz';
 import Result from '../Result';
+import type { Question, QuizResult } from '../../types';
 
 const App = () => {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState(null);
-  const [countdownTime, setCountdownTime] = useState(null);
+  const [data, setData] = useState<Question[] | null>(null);
+  const [countdownTime, setCountdownTime] = useState<number | null>(null);
   const [isQuizStarted, setIsQuizStarted] = useState(false);
   const [isQuizCompleted, setIsQuizCompleted] = useState(false);
-  const [resultData, setResultData] = useState(null);
+  const [resultData, setResultData] = useState<QuizResult | null>(null);
 
-  const startQuiz = (data, countdownTime) => {
+  const startQuiz = (data: Question[], countdownTime: number) => {
     setLoading(true);
     setCountdownTime(countdownTime);
 
@@ -25,7 +26,7 @@ const App = () => {
     }, 1000);
   };
 
-  const endQuiz = resultData => {
+  const endQuiz = (resultData: QuizResult) => {
     setLoading(true);
 
     setTimeout(() => {
@@ -55,10 +56,10 @@ const App = () => {
       {!loading && !isQuizStarted && !isQuizCompleted && (
         <Main startQuiz={startQuiz} />
       )}
-      {!loading && isQuizStarted && (
+      {!loading && isQuizStarted && data && countdownTime !== null && (
         <Quiz data={data} countdownTime={countdownTime} endQuiz={endQuiz} />
       )}
-      {!loading && isQuizCompleted && (
+      {!loading && isQuizCompleted && resultData && (
         <Result {...resultData} resetQuiz={resetQuiz} />
       )}
     </Layout>

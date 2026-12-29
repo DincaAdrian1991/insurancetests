@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
+import { useState } from 'react';
 import {
   Container,
   Segment,
@@ -13,16 +12,23 @@ import {
 } from 'semantic-ui-react';
 
 import Countdown from '../Countdown';
+import type { AnswerOption, Question, QuestionResult, QuizResult } from '../../types';
 
-const Quiz = ({ data, countdownTime, endQuiz }) => {
+interface QuizProps {
+  data: Question[];
+  countdownTime: number;
+  endQuiz: (result: QuizResult) => void;
+}
+
+const Quiz = ({ data, countdownTime, endQuiz }: QuizProps) => {
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState(0);
-  const [userSelectedAnswer, setuserSelectedAnswer] = useState(null);
-  const [questionsAndAnswers, setQuestionsAndAnswers] = useState([]);
-  const [timeTaken, setTimeTaken] = useState(null);
+  const [userSelectedAnswer, setuserSelectedAnswer] = useState<string | null>(null);
+  const [questionsAndAnswers, setQuestionsAndAnswers] = useState<QuestionResult[]>([]);
+  const [timeTaken, setTimeTaken] = useState(0);
 
-  const handleItemClick = (e, { id }) => {
+  const handleItemClick = ({ id }: AnswerOption) => {
     setuserSelectedAnswer(id);
   };
 
@@ -55,7 +61,7 @@ const Quiz = ({ data, countdownTime, endQuiz }) => {
     setQuestionsAndAnswers(qna);
   };
 
-  const timeOver = timeTaken => {
+  const timeOver = (timeTaken: number) => {
     return endQuiz({
       totalQuestions: data.length,
       correctAnswers,
@@ -95,14 +101,14 @@ const Quiz = ({ data, countdownTime, endQuiz }) => {
                   </Item.Description>
                   <Divider />
                   <Menu vertical fluid size="massive">
-                    {data[questionIndex].options.map((option, i) => {
+                    {data[questionIndex].options.map(option => {
 
                       return (
                         <Menu.Item
                           key={option.id}
                           name={option.id}
                           active={userSelectedAnswer === option.id}
-                          onClick={(e) => handleItemClick(e, option)}
+                          onClick={() => handleItemClick(option)}
                         >
                           {option.text}
                         </Menu.Item>
@@ -131,12 +137,6 @@ const Quiz = ({ data, countdownTime, endQuiz }) => {
       </Container>
     </Item.Header>
   );
-};
-
-Quiz.propTypes = {
-  data: PropTypes.array.isRequired,
-  countdownTime: PropTypes.number.isRequired,
-  endQuiz: PropTypes.func.isRequired
 };
 
 export default Quiz;

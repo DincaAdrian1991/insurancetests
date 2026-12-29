@@ -1,4 +1,6 @@
-const data = [
+import type { Question } from '../types';
+
+const data: Question[] = [
   {
     "id": 1,
     "question": "Cea mai cuprinzătoare definiție pentru riscul asigurabil este următoarea:",

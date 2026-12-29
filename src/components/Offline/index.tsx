@@ -1,4 +1,3 @@
-import React from 'react';
 import { Container, Segment, Header, Icon } from 'semantic-ui-react';
 
 const Offline = () => {

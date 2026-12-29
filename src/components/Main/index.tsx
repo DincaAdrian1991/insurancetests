@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
+import { useState, type SyntheticEvent } from 'react';
 import {
   Container,
   Segment,
@@ -8,9 +7,10 @@ import {
   Divider,
   Button,
   Message,
+  type DropdownProps,
 } from 'semantic-ui-react';
 
-import data from '../../utils/finalData.js';
+import data from '../../utils/finalData';
 import {sampleSize} from "lodash";
 import mindImg from '../../images/mind.svg';
 
@@ -18,8 +18,13 @@ import {
   NUM_OF_QUESTIONS,
   COUNTDOWN_TIME,
 } from '../../constants';
+import type { Question } from '../../types';
 
-const Main = ({ startQuiz }) => {
+interface MainProps {
+  startQuiz: (questions: Question[], countdownTime: number) => void;
+}
+
+const Main = ({ startQuiz }: MainProps) => {
   const [numOfQuestions, setNumOfQuestions] = useState(10);
   const [countdownTime, setCountdownTime] = useState({
     hours: 0,
@@ -27,9 +32,9 @@ const Main = ({ startQuiz }) => {
     seconds: 0,
   });
   const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<Error | null>(null);
 
-  const handleTimeChange = (e, { name, value }) => {
+  const handleTimeChange = (_e: SyntheticEvent, { name, value }: DropdownProps) => {
     setCountdownTime({ ...countdownTime, [name]: value });
   };
 
@@ -80,7 +85,7 @@ const Main = ({ startQuiz }) => {
                   header="Select No. of Questions"
                   options={NUM_OF_QUESTIONS}
                   value={numOfQuestions}
-                  onChange={(e, { value }) => setNumOfQuestions(value)}
+                  onChange={(_e, { value }) => setNumOfQuestions(value as number)}
                   disabled={processing}
                 />
                 <br />
@@ -138,10 +143,6 @@ const Main = ({ startQuiz }) => {
       <br />
     </Container>
   );
-};
-
-Main.propTypes = {
-  startQuiz: PropTypes.func.isRequired,
 };
 
 export default Main;

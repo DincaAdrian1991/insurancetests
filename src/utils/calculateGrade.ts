@@ -1,13 +1,8 @@
-const calculateGrade = score => {
+const calculateGrade = (score: number) => {
+  const percentage = Math.trunc(score);
 
-  if ( score === null || score === undefined || typeof score !== 'number' ) {
-    return null;
-  }
-
-  const percentage = parseInt(score);
-
-  let grade = null;
-  let remarks = null;
+  let grade: string | null = null;
+  let remarks: string;
 
   if (percentage >= 97) {
     grade = 'A+';

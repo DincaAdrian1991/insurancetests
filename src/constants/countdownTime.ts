@@ -1,4 +1,10 @@
-const COUNTDOWN_TIME = {
+interface TimeOption {
+  key: number;
+  text: number;
+  value: number;
+}
+
+const COUNTDOWN_TIME: Record<'hours' | 'minutes' | 'seconds', TimeOption[]> = {
   hours: [],
   minutes: [],
   seconds: []

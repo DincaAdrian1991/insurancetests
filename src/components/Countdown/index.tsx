@@ -1,11 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
+import { useState, useEffect } from 'react';
 import { Button, Popup } from 'semantic-ui-react';
 import Swal from 'sweetalert2';
 
 import { timeConverter } from '../../utils';
 
-const Countdown = ({ countdownTime, timeOver, setTimeTaken }) => {
+interface CountdownProps {
+  countdownTime: number;
+  timeOver: (timeTaken: number) => void;
+  setTimeTaken: (timeTaken: number) => void;
+}
+
+const Countdown = ({ countdownTime, timeOver, setTimeTaken }: CountdownProps) => {
   const totalTime = countdownTime * 1000;
   const [timerTime, setTimerTime] = useState(totalTime);
   const { hours, minutes, seconds } = timeConverter(timerTime);
@@ -55,12 +60,6 @@ const Countdown = ({ countdownTime, timeOver, setTimeTaken }) => {
       />
     </Button.Group>
   );
-};
-
-Countdown.propTypes = {
-  countdownTime: PropTypes.number.isRequired,
-  timeOver: PropTypes.func.isRequired,
-  setTimeTaken: PropTypes.func.isRequired
 };
 
 export default Countdown;

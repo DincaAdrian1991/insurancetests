@@ -1,0 +1,15 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 68rem;
+  min-height: 4rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem;
+}
+
+.header__name {
+  color: var(--pen);
+  font-size: 1.25rem;
+  font-weight: 750;
+}

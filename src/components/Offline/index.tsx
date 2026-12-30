@@ -1,24 +1,17 @@
-import { Container, Segment, Header, Icon } from 'semantic-ui-react';
+import { useEffect } from 'react';
 
 const Offline = () => {
-  window.addEventListener('online', () => window.location.reload());
+  useEffect(() => {
+    const reload = () => window.location.reload();
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
+  }, []);
 
   return (
-    <Container>
-      <Segment placeholder>
-        <Header icon>
-          <Icon name="unlink" />
-          <h1>Offline</h1>
-          <p>
-            There is no Internet connection. We'll try to reload automatically
-            once you're back online!{' '}
-            <span role="img" aria-label="signal">
-              📶
-            </span>
-          </p>
-        </Header>
-      </Segment>
-    </Container>
+    <div className="page">
+      <h1>Nu ai conexiune la internet</h1>
+      <p>Pagina se reîncarcă singură când revine conexiunea.</p>
+    </div>
   );
 };
 

@@ -10,16 +10,23 @@ export interface Question {
   answers: AnswerOption[];
 }
 
+export interface QuizSettings {
+  questions: Question[];
+  seconds: number;
+  /** Forward only: no going back to an earlier question. */
+  linear: boolean;
+}
+
 export interface QuestionResult {
-  question: string;
-  user_answer: string | null;
-  correct_answer: string;
-  point: number;
+  question: Question;
+  /** Position of the chosen option, or null when the question was left blank. */
+  selected: number | null;
+  flagged: boolean;
 }
 
 export interface QuizResult {
-  totalQuestions: number;
-  correctAnswers: number;
+  answers: QuestionResult[];
+  /** In milliseconds. */
   timeTaken: number;
-  questionsAndAnswers: QuestionResult[];
+  timedOut: boolean;
 }

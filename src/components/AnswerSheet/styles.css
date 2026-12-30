@@ -1,0 +1,111 @@
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.375rem;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 3rem;
+  padding: 0.25rem 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+button.cell {
+  cursor: pointer;
+}
+
+button.cell:hover {
+  border-color: var(--pen);
+}
+
+.cell__number {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell__letter {
+  min-height: 1.1em;
+  font-weight: 750;
+}
+
+.cell--new {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.cell--answered {
+  border-color: var(--pen);
+  background: var(--pen);
+  color: var(--on-pen);
+}
+
+.cell--right {
+  border-color: var(--right);
+  background: var(--right);
+  color: var(--on-mark);
+}
+
+/* Outlined where a right answer is filled, so they differ by more than colour. */
+.cell--wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+
+.cell--blank {
+  border-style: dashed;
+}
+
+.cell--current {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.cell--current:focus-visible {
+  outline-color: var(--pen);
+}
+
+/* A folded corner, as on a page to come back to. */
+.cell--flagged::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  right: -1.5px;
+  border: 0.4375rem solid;
+  border-color: var(--flag) var(--flag) transparent transparent;
+  border-top-right-radius: var(--radius-small);
+}
+
+.cell--answered.cell--flagged::after,
+.cell--right.cell--flagged::after {
+  border-color: var(--flag-on-fill) var(--flag-on-fill) transparent transparent;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem 1rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend .cell {
+  flex: none;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  border-radius: 4px;
+}

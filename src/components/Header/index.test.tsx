@@ -11,17 +11,16 @@ const offerInstall = (outcome: 'accepted' | 'dismissed') => {
   act(() => void window.dispatchEvent(event));
   return event;
 };
-const installButton = () => screen.queryByRole('button', { name: 'Install App' });
+const installButton = () => screen.queryByRole('button', { name: 'Instalează aplicația' });
 
 describe('Header', () => {
   it('shows the app name without an install button by default', () => {
     render(<Header />);
-    expect(screen.getByRole('heading', { name: 'QuizApp' })).toBeInTheDocument();
+    expect(screen.getByText('QuizApp')).toBeInTheDocument();
     expect(installButton()).not.toBeInTheDocument();
   });
 
   it('offers to install when the browser allows it, and hides the button once accepted', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
     render(<Header />);
     const event = offerInstall('accepted');
     expect(event.defaultPrevented).toBe(true);
@@ -32,12 +31,11 @@ describe('Header', () => {
   });
 
   it('keeps the install button when the user dismisses the prompt', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     render(<Header />);
-    offerInstall('dismissed');
+    const { userChoice } = offerInstall('dismissed');
 
     fireEvent.click(installButton()!);
-    await waitFor(() => expect(log).toHaveBeenCalledWith('User dismissed the A2HS prompt'));
+    await act(async () => void (await userChoice));
     expect(installButton()).toBeInTheDocument();
   });
 

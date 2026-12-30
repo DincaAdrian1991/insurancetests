@@ -1,147 +1,134 @@
-import { useState, type SyntheticEvent } from 'react';
-import {
-  Container,
-  Segment,
-  Item,
-  Dropdown,
-  Divider,
-  Button,
-  Message,
-  type DropdownProps,
-} from 'semantic-ui-react';
+import { useState, type FormEvent } from 'react';
+import { sampleSize } from 'lodash';
 
 import data from '../../utils/finalData';
-import {sampleSize} from "lodash";
-import mindImg from '../../images/mind.svg';
-
-import {
-  NUM_OF_QUESTIONS,
-  COUNTDOWN_TIME,
-} from '../../constants';
-import type { Question } from '../../types';
+import { countOf, passPoints } from '../../utils';
+import { EXAM, MAX_MINUTES, MAX_QUESTIONS } from '../../constants';
+import type { QuizSettings } from '../../types';
+import AnswerSheet, { type Cell } from '../AnswerSheet';
+import NumberField from './NumberField';
+import './styles.css';
 
 interface MainProps {
-  startQuiz: (questions: Question[], countdownTime: number) => void;
+  startQuiz: (settings: QuizSettings) => void;
 }
 
-const Main = ({ startQuiz }: MainProps) => {
-  const [numOfQuestions, setNumOfQuestions] = useState(10);
-  const [countdownTime, setCountdownTime] = useState({
-    hours: 0,
-    minutes: 120,
-    seconds: 0,
-  });
-  const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+const EMPTY_CELL: Cell = { state: 'new' };
 
-  const handleTimeChange = (_e: SyntheticEvent, { name, value }: DropdownProps) => {
-    setCountdownTime({ ...countdownTime, [name]: value });
+const isBetween = (value: number, max: number) => Number.isInteger(value) && value >= 1 && value <= max;
+
+const Main = ({ startQuiz }: MainProps) => {
+  const [mode, setMode] = useState<'exam' | 'practice'>('exam');
+  const [questionsInput, setQuestionsInput] = useState('10');
+  const [minutesInput, setMinutesInput] = useState('10');
+  const [minutesChosen, setMinutesChosen] = useState(false);
+  const [linear, setLinear] = useState(false);
+  // Waits until a field is left or the form is sent, so a half-typed number is not called wrong.
+  const [showErrors, setShowErrors] = useState(false);
+
+  const { questions, minutes } =
+    mode === 'exam' ? EXAM : { questions: Number(questionsInput), minutes: Number(minutesInput) };
+
+  const questionsValid = isBetween(questions, MAX_QUESTIONS);
+  const minutesValid = isBetween(minutes, MAX_MINUTES);
+
+  const handleQuestionsChange = (value: string) => {
+    setQuestionsInput(value);
+    // One minute per question, as in the exam, until the user picks a time.
+    if (!minutesChosen && isBetween(Number(value), MAX_QUESTIONS)) setMinutesInput(value);
   };
 
-  let allFieldsSelected = false;
-  if (
-    numOfQuestions &&
-    (countdownTime.hours || countdownTime.minutes || countdownTime.seconds)
-  ) {
-    allFieldsSelected = true;
-  }
+  const handleMinutesChange = (value: string) => {
+    setMinutesInput(value);
+    setMinutesChosen(true);
+  };
 
-  const fetchData = () => {
-    setProcessing(true);
-
-    if (error) setError(null);
-
-    const questions = sampleSize(data, numOfQuestions);
-    setProcessing(false);
-          startQuiz(
-            questions,
-            countdownTime.hours + countdownTime.minutes + countdownTime.seconds
-          )
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!questionsValid || !minutesValid) {
+      setShowErrors(true);
+      e.currentTarget.querySelector<HTMLElement>('input:invalid')?.focus();
+      return;
+    }
+    startQuiz({ questions: sampleSize(data, questions), seconds: minutes * 60, linear });
   };
 
   return (
-    <Container>
-      <Segment>
-        <Item.Group divided>
-          <Item>
-            <Item.Image src={mindImg} />
-            <Item.Content>
-              <Item.Header>
-                <h1>Inveti la asigurari cu Dincutz</h1>
-              </Item.Header>
-              {error && (
-                <Message error onDismiss={() => setError(null)}>
-                  <Message.Header>Error!</Message.Header>
-                  {error.message}
-                </Message>
-              )}
-              <Divider />
-              <Item.Meta>
-                <Dropdown
-                  fluid
-                  selection
-                  name="numOfQ"
-                  placeholder="Select No. of Questions"
-                  header="Select No. of Questions"
-                  options={NUM_OF_QUESTIONS}
-                  value={numOfQuestions}
-                  onChange={(_e, { value }) => setNumOfQuestions(value as number)}
-                  disabled={processing}
-                />
-                <br />
+    <div className="page home">
+      <form className="home__form" onSubmit={handleSubmit} noValidate>
+        <h1>Înveți la asigurări cu Dincutz</h1>
+        <p className="home__intro">
+          {countOf(data.length, 'întrebare', 'întrebări')} grilă din asigurări. Rezolvi un test cu
+          limită de timp, apoi vezi răspunsul corect la fiecare întrebare.
+        </p>
 
-                <Dropdown
-                  search
-                  selection
-                  name="hours"
-                  placeholder="Select Hours"
-                  header="Select Hours"
-                  options={COUNTDOWN_TIME.hours}
-                  value={countdownTime.hours}
-                  onChange={handleTimeChange}
-                  disabled={processing}
-                />
-                <Dropdown
-                  search
-                  selection
-                  name="minutes"
-                  placeholder="Select Minutes"
-                  header="Select Minutes"
-                  options={COUNTDOWN_TIME.minutes}
-                  value={countdownTime.minutes}
-                  onChange={handleTimeChange}
-                  disabled={processing}
-                />
-                <Dropdown
-                  search
-                  selection
-                  name="seconds"
-                  placeholder="Select Seconds"
-                  header="Select Seconds"
-                  options={COUNTDOWN_TIME.seconds}
-                  value={countdownTime.seconds}
-                  onChange={handleTimeChange}
-                  disabled={processing}
-                />
-              </Item.Meta>
-              <Divider />
-              <Item.Extra>
-                <Button
-                  primary
-                  size="big"
-                  icon="play"
-                  labelPosition="left"
-                  content={processing ? 'Processing...' : 'Play Now'}
-                  onClick={fetchData}
-                  disabled={!allFieldsSelected || processing}
-                />
-              </Item.Extra>
-            </Item.Content>
-          </Item>
-        </Item.Group>
-      </Segment>
-      <br />
-    </Container>
+        <fieldset className="home__modes">
+          <legend>Alege testul</legend>
+          <label className={`choice ${mode === 'exam' ? 'choice--on' : ''}`}>
+            <input type="radio" name="mode" checked={mode === 'exam'} onChange={() => setMode('exam')} />
+            <span>
+              <strong>Simulare de examen</strong>
+              <span className="choice__detail">
+                {countOf(EXAM.questions, 'întrebare', 'întrebări')} în {countOf(EXAM.minutes, 'minut', 'minute')},
+                ca la examenul ISF
+              </span>
+            </span>
+          </label>
+          <label className={`choice ${mode === 'practice' ? 'choice--on' : ''}`}>
+            <input type="radio" name="mode" checked={mode === 'practice'} onChange={() => setMode('practice')} />
+            <span>
+              <strong>Exersare</strong>
+              <span className="choice__detail">Alegi câte întrebări vrei și cât timp ai</span>
+            </span>
+          </label>
+        </fieldset>
+
+        {mode === 'practice' && (
+          <div className="home__numbers" onBlur={() => setShowErrors(!questionsValid || !minutesValid)}>
+            <NumberField
+              label="Număr de întrebări"
+              max={MAX_QUESTIONS}
+              value={questionsInput}
+              showError={showErrors && !questionsValid}
+              onChange={handleQuestionsChange}
+            />
+            <NumberField
+              label="Timp, în minute"
+              max={MAX_MINUTES}
+              value={minutesInput}
+              showError={showErrors && !minutesValid}
+              onChange={handleMinutesChange}
+            />
+          </div>
+        )}
+
+        <label className="home__linear">
+          <input type="checkbox" checked={linear} onChange={e => setLinear(e.target.checked)} />
+          <span>
+            Fără revenire la întrebări
+            <span className="choice__detail">
+              Ca la examenul online: după ce treci mai departe, nu te mai poți întoarce
+            </span>
+          </span>
+        </label>
+
+        <div className="home__start">
+          <button type="submit" className="button button--primary button--large">Începe testul</button>
+          {questionsValid && (
+            <p>
+              Promovezi cu {countOf(passPoints(questions), 'răspuns corect', 'răspunsuri corecte')} din {questions}
+            </p>
+          )}
+        </div>
+      </form>
+
+      {questionsValid && (
+        <div className="home__preview" aria-hidden="true">
+          <p>Formular de răspuns</p>
+          <AnswerSheet cells={Array<Cell>(questions).fill(EMPTY_CELL)} />
+        </div>
+      )}
+    </div>
   );
 };
 

@@ -8,7 +8,7 @@ describe('Layout', () => {
     render(<Layout><p>Page content</p></Layout>);
 
     const main = screen.getByRole('main');
-    const title = screen.getByRole('heading', { name: 'QuizApp' });
+    const title = screen.getByText('QuizApp');
     expect(within(main).getByText('Page content')).toBeInTheDocument();
     expect(main).not.toContainElement(title);
     expect(title.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

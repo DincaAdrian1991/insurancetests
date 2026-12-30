@@ -1,50 +1,48 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import Stats from './Stats';
+import { testQuestions } from '../../testUtils';
 
-const setup = (totalQuestions: number, correctAnswers: number, timeTaken = 0) => {
-  const resetQuiz = vi.fn();
+const setup = ({ total, right, blank = 0, timeTaken = 0, timedOut = false }: {
+  total: number; right: number; blank?: number; timeTaken?: number; timedOut?: boolean;
+}) =>
   render(
     <Stats
-      totalQuestions={totalQuestions}
-      correctAnswers={correctAnswers}
+      answers={Array.from({ length: total }, (_, i) => ({
+        question: testQuestions[0],
+        selected: i < right ? 0 : i < right + blank ? null : 1,
+        flagged: false
+      }))}
       timeTaken={timeTaken}
-      resetQuiz={resetQuiz}
+      timedOut={timedOut}
     />
   );
-  return resetQuiz;
-};
+const stat = (name: string) => screen.getByText(name).nextSibling!.textContent;
 
 describe('Stats', () => {
-  it('shows the totals, score and time taken', () => {
-    setup(3, 2, 3725000);
-    expect(screen.getByText('Total Questions: 3')).toBeInTheDocument();
-    expect(screen.getByText('Correct Answers: 2')).toBeInTheDocument();
-    expect(screen.getByText('Your Score: 66.67%')).toBeInTheDocument();
-    expect(screen.getByText('Time Taken: 1h 2m 5s')).toBeInTheDocument();
+  it('shows the points, score, time and blanks', () => {
+    setup({ total: 3, right: 2, blank: 1, timeTaken: 3725000 });
+    expect(screen.getByText('din 3 puncte')).toHaveTextContent('2 din 3 puncte');
+    expect(stat('Scor')).toBe('66,67%');
+    expect(stat('Timp folosit')).toBe('1 h 2 min 5 s');
+    expect(stat('Fără răspuns')).toBe('1');
   });
 
-  it.each([
-    [100, 'A+'], [97, 'A+'], [96, 'A'], [93, 'A'], [92, 'A-'], [90, 'A-'],
-    [89, 'B+'], [87, 'B+'], [86, 'B'], [83, 'B'], [82, 'B-'], [80, 'B-'],
-    [79, 'C+'], [77, 'C+'], [76, 'C'], [73, 'C'], [72, 'C-'], [70, 'C-'],
-    [69, 'D+'], [67, 'D+'], [66, 'D'], [63, 'D'], [62, 'D-'], [60, 'D-']
-  ])('passes %i%% with grade %s', (correct, grade) => {
-    setup(100, correct);
-    expect(screen.getByText('Congratulations, YOU PASSED!')).toBeInTheDocument();
-    expect(screen.getByText(`Grade: ${grade}`)).toBeInTheDocument();
+  it('passes from 28 of 40 points, like the exam', () => {
+    setup({ total: 40, right: 28 });
+    expect(screen.getByRole('heading', { name: 'Admis' })).toBeInTheDocument();
+    expect(screen.getByText('Ai trecut pragul de 28 de puncte.')).toBeInTheDocument();
   });
 
-  it.each([[59], [0]])('fails %i%% with grade F', correct => {
-    setup(100, correct);
-    expect(screen.getByText('Sorry, YOU FAILED!')).toBeInTheDocument();
-    expect(screen.getByText('Grade: F')).toBeInTheDocument();
+  it('fails below that and says how much was missing', () => {
+    setup({ total: 40, right: 27 });
+    expect(screen.getByRole('heading', { name: 'Respins' })).toBeInTheDocument();
+    expect(screen.getByText('Îți mai trebuia 1 punct ca să ajungi la pragul de 28.')).toBeInTheDocument();
   });
 
-  it('goes back home on request', () => {
-    const resetQuiz = setup(1, 1);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));
-    expect(resetQuiz).toHaveBeenCalledTimes(1);
+  it('explains a test cut short by the clock', () => {
+    setup({ total: 1, right: 0, timedOut: true });
+    expect(screen.getByText(/Timpul a expirat/)).toBeInTheDocument();
   });
 });

@@ -8,8 +8,8 @@ describe('Offline', () => {
 
   it('tells the user there is no connection', () => {
     render(<Offline />);
-    expect(screen.getByRole('heading', { name: 'Offline' })).toBeInTheDocument();
-    expect(screen.getByText(/There is no Internet connection/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nu ai conexiune la internet' })).toBeInTheDocument();
+    expect(screen.getByText(/se reîncarcă singură/)).toBeInTheDocument();
   });
 
   it('reloads the page only once the connection is back', () => {

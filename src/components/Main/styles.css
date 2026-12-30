@@ -1,0 +1,146 @@
+.home {
+  display: grid;
+  gap: 2.5rem 4rem;
+  align-items: start;
+}
+
+.home__form {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+
+.home h1 {
+  font-size: clamp(1.875rem, 1.5rem + 2vw, 2.75rem);
+  letter-spacing: -0.01em;
+}
+
+.home__intro {
+  max-width: 34rem;
+  color: var(--muted);
+}
+
+.home__modes {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.home__modes legend {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.choice,
+.home__linear {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.875rem;
+  cursor: pointer;
+}
+
+.choice {
+  padding: 1rem 1.125rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.choice:hover {
+  border-color: var(--line-strong);
+}
+
+.choice--on,
+.choice--on:hover {
+  border-color: var(--pen);
+  box-shadow: inset 0 0 0 1px var(--pen);
+}
+
+.choice input,
+.home__linear input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--pen);
+}
+
+.choice__detail {
+  display: block;
+  color: var(--muted);
+}
+
+.home__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  width: 13rem;
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--wrong);
+}
+
+.field__hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.field__hint[role='alert'] {
+  color: var(--wrong);
+}
+
+.home__start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+/* Shows what the test will look like. Left out on small screens, where it would only add scrolling. */
+.home__preview {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    padding-top: 3.5rem;
+  }
+
+  .home__preview {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .home__preview p {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .home__preview .sheet {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}

@@ -1,1 +1,207 @@
-@import 'semantic-ui-css/semantic.min.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
+
+/* Ballpoint blue on paper, after the printed answer form of the exam. */
+:root {
+  color-scheme: light dark;
+
+  --paper: #f1f4f9;
+  --surface: #ffffff;
+  --ink: #17203a;
+  --muted: #54607c;
+  --line: #ccd4e3;
+  --line-strong: #7d89a6;
+
+  --pen: #2443c4;
+  --pen-strong: #1a3299;
+  --pen-soft: #e7ecfd;
+  --on-pen: #ffffff;
+
+  --flag: #a84c06;
+  --flag-soft: #fdeedd;
+  --flag-on-fill: #ffc36b;
+  --right: #12704a;
+  --right-soft: #e0f3e9;
+  --wrong: #b42318;
+  --wrong-soft: #fce9e7;
+  --on-mark: #ffffff;
+
+  --radius: 10px;
+  --radius-small: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10151f;
+    --surface: #19202e;
+    --ink: #e7ebf5;
+    --muted: #a3aec6;
+    --line: #343f56;
+    --line-strong: #7c89a6;
+
+    --pen: #9db0ff;
+    --pen-strong: #bccaff;
+    --pen-soft: #242f52;
+    --on-pen: #10172e;
+
+    --flag: #f3ac64;
+    --flag-soft: #3a2a18;
+    --flag-on-fill: #7a3a00;
+    --right: #6fd3a5;
+    --right-soft: #17352a;
+    --wrong: #ff9d92;
+    --wrong-soft: #40211f;
+    --on-mark: #10151f;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Source Sans 3 Variable', system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* Only focused by script, to move the reading position. */
+[tabindex='-1']:not(button):focus {
+  outline: none;
+}
+
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--pen);
+  color: var(--pen);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  border-color: var(--pen);
+  background: var(--pen);
+  color: var(--on-pen);
+}
+
+.button--primary:hover:not(:disabled) {
+  border-color: var(--pen-strong);
+  background: var(--pen-strong);
+  color: var(--on-pen);
+}
+
+.button--large {
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.button--quiet {
+  border-color: transparent;
+  background: none;
+}
+
+.button--icon {
+  width: 2.75rem;
+  padding: 0;
+}

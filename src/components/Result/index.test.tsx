@@ -1,45 +1,49 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Result from './index';
+import { testQuestions } from '../../testUtils';
 
-const setup = () => {
-  vi.spyOn(console, 'log').mockImplementation(() => {});
-  const resetQuiz = vi.fn();
+const setup = (selected: (number | null)[]) => {
+  const startQuiz = vi.fn();
+  const goHome = vi.fn();
   render(
     <Result
-      totalQuestions={1}
-      correctAnswers={1}
+      answers={selected.map((choice, i) => ({ question: testQuestions[i], selected: choice, flagged: false }))}
       timeTaken={5000}
-      questionsAndAnswers={[
-        { question: 'What is a premium?', user_answer: 'a', correct_answer: 'a) first', point: 1 }
-      ]}
-      resetQuiz={resetQuiz}
+      timedOut={false}
+      startQuiz={startQuiz}
+      goHome={goHome}
     />
   );
-  return resetQuiz;
+  return { startQuiz, goHome };
 };
 
 describe('Result', () => {
-  it('opens on the stats', () => {
-    setup();
-    expect(screen.getByText('Your Score: 100%')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  beforeEach(() => void vi.useFakeTimers());
+
+  it('opens on the mistakes and jumps to any question from the sheet', () => {
+    setup([0, 0]);
+    expect(screen.getByRole('heading', { name: 'What is a deductible?' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'What is a premium?' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Întrebarea 1, corect, răspuns A' }));
+    act(() => void vi.runAllTimers());
+    expect(screen.getByRole('heading', { name: 'What is a premium?' }).closest('li')).toHaveFocus();
   });
 
-  it('switches between the stats and the answers', () => {
-    setup();
-    fireEvent.click(screen.getByText('QNA'));
-    expect(screen.getByRole('table')).toHaveTextContent('What is a premium?');
-    expect(screen.queryByText('Your Score: 100%')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Stats'));
-    expect(screen.getByText('Your Score: 100%')).toBeInTheDocument();
+  it('repeats wrong and blank questions, a minute each', () => {
+    const { startQuiz } = setup([1, null]);
+    fireEvent.click(screen.getByRole('button', { name: 'Repetă întrebările ratate (2)' }));
+    expect(startQuiz).toHaveBeenCalledWith({ questions: testQuestions, seconds: 120, linear: false });
   });
 
-  it('passes the reset action to the stats', () => {
-    const resetQuiz = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));
-    expect(resetQuiz).toHaveBeenCalledTimes(1);
+  it('shows everything and has nothing to repeat after a perfect test', () => {
+    const { goHome } = setup([0, 1]);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Repetă/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Test nou' }));
+    expect(goHome).toHaveBeenCalledTimes(1);
   });
 });

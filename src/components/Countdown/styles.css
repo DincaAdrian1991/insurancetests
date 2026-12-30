@@ -1,0 +1,49 @@
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.countdown__clock {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__warning {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.countdown--low {
+  color: var(--flag);
+}
+
+.countdown--critical {
+  color: var(--wrong);
+}
+
+/* Puts the warning above the clock, where there is no room beside it. */
+@media (max-width: 40rem) {
+  .countdown {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: end;
+    line-height: 1.2;
+  }
+
+  .countdown__warning {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .countdown__clock,
+  .countdown__warning {
+    grid-column: 1;
+  }
+
+  .countdown .button {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}

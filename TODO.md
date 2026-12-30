@@ -15,7 +15,7 @@
 - [ ] Custom logic and points per question
 - [ ] Landing page
 - [ ] Account
-- [ ] Mobile View
+- [x] Mobile View
 
 
 Purpose:

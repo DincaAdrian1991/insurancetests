@@ -14,8 +14,7 @@ export const testQuestions: Question[] = [
   { id: 2, question: 'What is a deductible?', options, answers: [options[1]] }
 ];
 
-// Moves fake timers forward one second at a time, because the countdown only
-// schedules its next tick after re-rendering.
+// Moves fake timers forward one second at a time, so React re-renders in between as it would live.
 export const waitSeconds = (seconds: number) => {
   for (let i = 0; i < seconds; i++) act(() => void vi.advanceTimersByTime(1000));
 };

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import Header from '../Header';
 
@@ -6,13 +6,11 @@ interface LayoutProps {
   children?: ReactNode;
 }
 
-const Layout = ({ children }: LayoutProps) => {
-  return (
-    <Fragment>
-      <Header />
-      <main>{children}</main>
-    </Fragment>
-  );
-};
+const Layout = ({ children }: LayoutProps) => (
+  <>
+    <Header />
+    <main>{children}</main>
+  </>
+);
 
 export default Layout;
